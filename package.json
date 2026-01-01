@@ -1,0 +1,58 @@
+{
+  "name": "infor-birst-mcp",
+  "version": "1.0.0",
+  "description": "MCP server for Infor Birst analytics platform",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "infor-birst-mcp": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx src/index.ts",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "prepublishOnly": "npm run build && npm run test"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "birst",
+    "infor",
+    "analytics",
+    "business-intelligence",
+    "ai",
+    "claude"
+  ],
+  "author": "Mikah Villeprat",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MikahDev/infor-birst-mcp.git"
+  },
+  "homepage": "https://github.com/MikahDev/infor-birst-mcp#readme",
+  "bugs": {
+    "url": "https://github.com/MikahDev/infor-birst-mcp/issues"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "zod": "^3.22.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "tsx": "^4.7.0",
+    "typescript": "^5.3.0",
+    "vitest": "^2.0.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
