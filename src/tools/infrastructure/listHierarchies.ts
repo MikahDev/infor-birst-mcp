@@ -3,14 +3,17 @@ import type { BirstClient } from "../../client/birstClient.js";
 import { z } from "zod";
 
 interface Hierarchy {
-  name: string;
-  levels?: HierarchyLevel[];
-  cardinality?: string;
+  Guid?: string;
+  Name: string;
+  Levels?: HierarchyLevel[];
 }
 
 interface HierarchyLevel {
-  name: string;
-  ordinal?: number;
+  Name: string;
+  Cardinality?: number;
+  LevelKeys?: string[];
+  SCDType?: number;
+  Levels?: HierarchyLevel[];
 }
 
 const inputSchema = z.object({
@@ -29,13 +32,23 @@ export function registerListHierarchies(server: McpServer, client: BirstClient):
         `/spaces/${spaceId}/hierarchies`
       );
 
+      // Recursively flatten nested levels
+      const flattenLevels = (levels?: HierarchyLevel[]): { name: string; levelKeys?: string[] }[] => {
+        if (!levels) return [];
+        const result: { name: string; levelKeys?: string[] }[] = [];
+        for (const level of levels) {
+          result.push({ name: level.Name, levelKeys: level.LevelKeys });
+          if (level.Levels) {
+            result.push(...flattenLevels(level.Levels));
+          }
+        }
+        return result;
+      };
+
       const simplified = hierarchies.map((hierarchy) => ({
-        name: hierarchy.name,
-        cardinality: hierarchy.cardinality,
-        levels: hierarchy.levels?.map((level) => ({
-          name: level.name,
-          ordinal: level.ordinal,
-        })),
+        id: hierarchy.Guid,
+        name: hierarchy.Name,
+        levels: flattenLevels(hierarchy.Levels),
       }));
 
       return {

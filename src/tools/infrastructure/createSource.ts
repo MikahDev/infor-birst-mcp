@@ -18,10 +18,15 @@ const columnSchema = z.object({
   dataType: z.enum(["String", "Integer", "Numeric", "Date", "DateTime", "Boolean"])
     .describe("Data type of the column"),
   width: z.number().optional().describe("Column width (for String type)"),
-  attribute: z.boolean().optional().describe("Whether this column is an attribute"),
-  measure: z.boolean().optional().describe("Whether this column is a measure"),
-  formula: z.string().optional().describe("Optional formula for calculated columns"),
-  description: z.string().optional().describe("Column description"),
+  attribute: z.boolean().optional().describe("Whether this column is an attribute/dimension"),
+  measure: z.boolean().optional().describe("Whether this column is a measure/fact"),
+  analyzeMeasure: z.boolean().optional().describe("Enable measure analysis"),
+  auditable: z.boolean().optional().describe("Track changes to this column"),
+  analyzeByDate: z.boolean().optional().describe("Enable date-based analysis"),
+  analyzeByDateLevel: z.enum(["Day", "Month", "Quarter", "Year"]).optional()
+    .describe("Date analysis granularity level"),
+  hierarchy: z.string().optional().describe("Hierarchy to assign this column to"),
+  level: z.string().optional().describe("Level within the hierarchy"),
 });
 
 // Script definition for scripted sources
@@ -106,6 +111,14 @@ function buildRequestBody(input: InputType): Record<string, unknown> {
           name: col.name,
           dataType: DATA_TYPE_MAP[col.dataType] || col.dataType,
           width: col.width,
+          attribute: col.attribute ?? false,
+          measure: col.measure ?? false,
+          analyzeMeasure: col.analyzeMeasure ?? false,
+          auditable: col.auditable ?? false,
+          analyzeByDate: col.analyzeByDate ?? false,
+          analyzeByDateLevel: col.analyzeByDateLevel ?? "Day",
+          hierarchy: col.hierarchy ?? null,
+          level: col.level ?? null,
           replacementForNull: null,
         })),
       };
