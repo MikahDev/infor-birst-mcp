@@ -134,10 +134,11 @@ class BirstClientImpl implements BirstClient {
     // Handle response
     if (!response.ok) {
       let errorBody: unknown;
+      const responseText = await response.text();
       try {
-        errorBody = await response.json();
+        errorBody = JSON.parse(responseText);
       } catch {
-        errorBody = await response.text();
+        errorBody = responseText;
       }
 
       const errorMessage = extractErrorMessage(errorBody);

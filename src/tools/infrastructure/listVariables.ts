@@ -4,6 +4,7 @@ import { z } from "zod";
 
 interface SpaceVariable {
   name: string;
+  guid?: string;
   query?: string;
   defaultIfInvalid?: string;
   multiValue?: boolean;
@@ -31,6 +32,7 @@ export function registerListVariables(server: McpServer, client: BirstClient): v
 
       const simplified = variables.map((variable) => ({
         name: variable.name,
+        guid: variable.guid,
         query: variable.query,
         default: variable.defaultIfInvalid,
         multiValue: variable.multiValue,
