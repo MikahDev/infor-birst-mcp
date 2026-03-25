@@ -4,11 +4,11 @@ An MCP (Model Context Protocol) server that exposes Infor Birst's analytics plat
 
 ## Features
 
-**20 MCP Tools** enabled by default, organized in 5 tiers (up to 25 with optional features):
+**41 MCP Tools** enabled by default, organized in 7 tiers (up to 46 with optional features):
 
 ### Tier 1: Core Query Tools (0-5 tools, optional)
 
-These tools require additional Birst entitlements and are **disabled by default**:
+These tools execute queries against live data and are **disabled by default** as a safeguard. Enable them explicitly when needed.
 
 **GenAI Tools** (require Birst AI entitlement - set `BIRST_ENABLE_GENAI=true`):
 - `birst_generate_bql` - Convert natural language to BQL queries
@@ -19,19 +19,35 @@ These tools require additional Birst entitlements and are **disabled by default*
 - `birst_execute_query` - Execute BQL queries and return results
 - `birst_validate_query` - Validate BQL syntax before execution
 
-### Tier 2: Discovery Tools (6 tools)
+> **Why disabled by default?** These tools can execute arbitrary queries against your data warehouse. Requiring explicit opt-in ensures you consciously enable query execution capabilities.
+
+### Tier 2: Discovery Tools (8 tools)
 - `birst_list_spaces` - List all accessible analytical spaces
 - `birst_get_space` - Get detailed space information
 - `birst_list_reports` - List reports in a space (with pagination)
+- `birst_get_report` - Get detailed report information
 - `birst_list_dashboards` - List dashboards in collections
+- `birst_get_dashboard` - Get detailed dashboard information
 - `birst_list_collections` - List collections in a space
 - `birst_search_catalog` - Search catalog entities
 
-### Tier 3: Infrastructure Tools (5 tools)
+### Tier 3: Infrastructure Tools (17 tools)
 - `birst_list_connections` - List data connections
 - `birst_list_sources` - List data sources
-- `birst_list_variables` - List space variables
+- `birst_get_source` - Get source details
+- `birst_create_source` - Create a new source
+- `birst_update_source` - Update source configuration
+- `birst_delete_source` - Delete a source
+- `birst_list_joins` - List joins between sources
+- `birst_create_join` - Create a join relationship
+- `birst_delete_join` - Delete a join relationship
+- `birst_list_variables` - List space variables (includes GUID for CRUD)
+- `birst_create_variable` - Create a new variable
+- `birst_update_variable` - Update a variable
+- `birst_delete_variable` - Delete a variable
 - `birst_list_hierarchies` - List dimensional hierarchies
+- `birst_create_hierarchy` - Create a hierarchy
+- `birst_add_hierarchy_level` - Add level to hierarchy
 - `birst_get_dataflow` - Get data flow visualization
 
 ### Tier 4: Workflow Tools (4 tools)
@@ -40,11 +56,23 @@ These tools require additional Birst entitlements and are **disabled by default*
 - `birst_get_workflow_status` - Monitor workflow status
 - `birst_list_workflow_runs` - Get workflow execution history
 
-### Tier 5: Administration Tools (4 tools)
+### Tier 5: Administration Tools (5 tools)
 - `birst_list_users` - List users in account
 - `birst_list_space_users` - List users with space access
 - `birst_list_account_groups` - List account groups
 - `birst_list_space_groups` - List space groups
+- `birst_space_action` - Perform space actions (replicate, publish, clear cache, etc.)
+
+### Tier 6: Job Tracking Tools (2 tools)
+- `birst_get_job_status` - Get status of a running/completed job
+- `birst_job_action` - Cancel or clear job status
+
+### Tier 7: Package Management Tools (5 tools)
+- `birst_list_packages` - List packages in a space
+- `birst_list_available_packages` - List packages available for import
+- `birst_import_package` - Import a package into a space
+- `birst_create_package` - Create a new package
+- `birst_delete_package` - Delete a package
 
 ## Installation
 
@@ -110,21 +138,37 @@ Add to your Claude Code MCP settings:
 }
 ```
 
-Or for development:
+To enable query execution tools:
 
 ```json
 {
   "mcpServers": {
     "infor-birst": {
-      "command": "npx",
-      "args": ["tsx", "/path/to/infor-birst-mcp/src/index.ts"],
+      "command": "node",
+      "args": ["/path/to/infor-birst-mcp/dist/index.js"],
       "env": {
-        "BIRST_ENV": "TST"
+        "BIRST_ENV": "TST",
+        "BIRST_ENABLE_ICW": "true",
+        "BIRST_ENABLE_GENAI": "true"
       }
     }
   }
 }
 ```
+
+### Testing with MCP Inspector
+
+Use the MCP Inspector to test tools interactively:
+
+```bash
+# Basic (41 tools)
+BIRST_ENV=TST npx @modelcontextprotocol/inspector node dist/index.js
+
+# With query tools enabled (46 tools)
+BIRST_ENV=TST BIRST_ENABLE_ICW=true BIRST_ENABLE_GENAI=true npx @modelcontextprotocol/inspector node dist/index.js
+```
+
+This opens a web UI where you can call any tool and see responses.
 
 ## Example Usage
 

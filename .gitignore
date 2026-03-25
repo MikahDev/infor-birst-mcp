@@ -33,3 +33,6 @@ coverage/
 # Test fixtures
 test-fixtures/
 API Docs/
+
+# Local test scripts
+scripts/
